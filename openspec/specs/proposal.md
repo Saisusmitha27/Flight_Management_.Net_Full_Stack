@@ -7,8 +7,9 @@ FlightTrust is a full-stack online flight reservation and management platform bu
 ## What Changes
 
 - Introduce the complete **FlightTrust** platform specification covering:
-  - **Frontend**: Angular 22 standalone components, TypeScript, pure HTML & CSS (no Bootstrap, Tailwind, Angular Material, or external UI frameworks), Reactive Forms, HttpClient, HTTP Interceptors, and Route Guards.
-  - **Backend**: ASP.NET Core Web API (.NET), C#, Entity Framework Core Code First, Microsoft SQL Server, JWT Bearer Authentication, Role-based Authorization (`Customer`, `Admin`), and Razorpay Test Mode integration.
+   - **Frontend**: Angular 22 standalone components, TypeScript, pure HTML & CSS (no Bootstrap, Tailwind, Angular Material, or external UI frameworks), Reactive Forms, HttpClient, HTTP Interceptors, and Route Guards.
+   - **Backend**: ASP.NET Core Web API (.NET), C#, Entity Framework Core Code First, Microsoft SQL Server, JWT Bearer Authentication, Role-based Authorization (`Customer`, `Admin`), and Razorpay Test Mode integration.
+
 - Establish one shared database schema with 9 core entities (`User`, `Airport`, `Flight`, `FlightSeat`, `SeatReservation`, `Booking`, `BookingPassenger`, `BookingSeat`, `Payment`).
 - Establish one authoritative combined integration contract document (`openspec/docs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md`) defining all database entities, DTOs, API endpoints, standard response wrappers, and module-to-module data exchanges.
 

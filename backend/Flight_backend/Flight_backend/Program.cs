@@ -1,10 +1,18 @@
 using Flight_backend.Data;
+using Flight_backend.Models;
+using Flight_backend.Services;
+using Flight_backend.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
+using System.Text;
 namespace Flight_backend
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -16,10 +24,87 @@ namespace Flight_backend
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
+           
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IJwtService, JwtService>();
+
+
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            //CORS to Allow Angular request
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAngular", policy =>
+                {
+                    policy
+                        .SetIsOriginAllowed(origin =>
+                        {
+                            if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                            {
+                                return uri.IsLoopback;
+                            }
+
+                            return false;
+                        })
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
+
+            //JWT Authetication
+            var jwtSettings = builder.Configuration.GetSection("Jwt");
+
+            var secretKey = jwtSettings["Key"]
+                ?? throw new InvalidOperationException("JWT key is missing.");
+
+            builder.Services
+                .AddAuthentication(options =>
+                {
+                    options.DefaultAuthenticateScheme =
+                        JwtBearerDefaults.AuthenticationScheme;
+
+                    options.DefaultChallengeScheme =
+                        JwtBearerDefaults.AuthenticationScheme;
+                })
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters =
+                        new TokenValidationParameters
+                        {
+                            ValidateIssuer = true,
+                            ValidateAudience = true,
+                            ValidateLifetime = true,
+                            ValidateIssuerSigningKey = true,
+
+                            ValidIssuer = jwtSettings["Issuer"],
+                            ValidAudience = jwtSettings["Audience"],
+
+                            IssuerSigningKey = new SymmetricSecurityKey(
+                                Encoding.UTF8.GetBytes(secretKey)),
+
+                            NameClaimType = ClaimTypes.Name,
+                            RoleClaimType = ClaimTypes.Role,
+
+                            ClockSkew = TimeSpan.Zero
+                        };
+                });
+
+            builder.Services.AddAuthorization();
+
+            
+
             var app = builder.Build();
+
+            app.UseCors("AllowAngular");
+
+
+            await AdminSeeder.SeedAdminAsync(
+               app.Services,
+              app.Configuration
+             );
 
             if (app.Environment.IsDevelopment())
             {
@@ -30,6 +115,8 @@ namespace Flight_backend
             // Configure the HTTP request pipeline.
 
             app.UseHttpsRedirection();
+
+            app.UseAuthentication();
 
             app.UseAuthorization();
 
