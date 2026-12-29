@@ -10,6 +10,7 @@ namespace Flight_backend.Data
         }
 
         public DbSet<User> Users { get; set; }
+        public DbSet<Payment> Payments { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -22,6 +23,12 @@ namespace Flight_backend.Data
                         .Property(u => u.Role)
                         .HasDefaultValue("Customer");
 
+            modelBuilder.Entity<Payment>()
+                       .HasIndex(p => p.RazorpayOrderId);
+
+            modelBuilder.Entity<Payment>()
+                .Property(p => p.PaymentDate)
+                .HasDefaultValueSql("GETUTCDATE()");
 
         }
 

@@ -1,0 +1,190 @@
+
+<div class="payment-page">
+
+  <main class="payment-container">
+
+    <!-- LOADING -->
+    @if (viewState() === 'loading') {
+      <div class="status-card">
+        <div class="spinner"></div>
+        <h2>Preparing your payment</h2>
+        <p>Please wait...</p>
+      </div>
+    }
+
+    <!-- PAYMENT READY / PROCESSING -->
+    @if (viewState() === 'ready' || viewState() === 'processing') {
+
+      <section class="payment-card">
+
+        <!-- TITLE -->
+        <div class="payment-heading">
+          <h1>Complete your booking</h1>
+          <p>Secure payment checkout</p>
+        </div>
+
+        <!-- BOOKING SUMMARY -->
+        <div class="summary-section">
+
+          <div class="summary-heading">
+            <h2>Booking summary</h2>
+            <span class="pending-badge">Pending payment</span>
+          </div>
+
+          <div class="booking-details">
+
+            <div class="detail-row">
+              <span>Booking ID</span>
+              <strong>{{ bookingId }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Booking reference</span>
+              <strong>FT10000{{ bookingId }}</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- TOTAL AMOUNT -->
+        <div class="amount-section">
+
+          <span class="amount-label">TOTAL AMOUNT</span>
+
+          @if (paymentOrder(); as order) {
+            <h2>
+              ₹{{ order.amount | number:'1.2-2' }}
+            </h2>
+          } @else {
+            <h2>Calculated securely</h2>
+          }
+
+        </div>
+
+        <!-- PAYMENT METHOD -->
+        <div class="payment-method">
+          <span>Payment method</span>
+          <strong>
+            <span class="razorpay-icon">R</span>
+            Razorpay
+          </strong>
+        </div>
+
+        <!-- PAY BUTTON -->
+        <button
+          type="button"
+          class="btn-pay"
+          [disabled]="viewState() === 'processing'"
+          (click)="payNow()">
+
+          @if (viewState() === 'processing') {
+            <span class="button-spinner"></span>
+            Processing...
+          } @else {
+            Proceed to Secure Payment
+            <span class="button-arrow">→</span>
+          }
+
+        </button>
+
+        <!-- SECURITY NOTE -->
+        <p class="secure-note">
+          <span>🔒</span>
+          Secured by Razorpay
+        </p>
+
+        @if (errorMessage()) {
+          <div class="inline-error">
+            {{ errorMessage() }}
+          </div>
+        }
+
+      </section>
+
+    }
+
+    <!-- PAYMENT SUCCESS -->
+    @if (viewState() === 'success') {
+
+      @if (verificationResult(); as result) {
+
+        <div class="status-card success-card">
+
+          <div class="success-icon">✓</div>
+
+          <h1>Payment Successful!</h1>
+
+          <p>Your payment has been verified successfully.</p>
+
+          <div class="result-details">
+
+            <div class="result-row">
+              <span>Booking Reference</span>
+              <strong>{{ result.bookingReference }}</strong>
+            </div>
+
+            <div class="result-row">
+              <span>Payment ID</span>
+              <strong>{{ result.razorpayPaymentId }}</strong>
+            </div>
+
+            <div class="result-row">
+              <span>Booking Status</span>
+              <strong>{{ result.bookingStatus }}</strong>
+            </div>
+
+            <div class="result-row">
+              <span>Payment Status</span>
+              <strong class="success-text">
+                {{ result.paymentStatus }}
+              </strong>
+            </div>
+
+          </div>
+
+          <a routerLink="/dashboard" class="btn-success">
+            Go to My Bookings →
+          </a>
+
+        </div>
+
+      }
+
+    }
+
+    <!-- PAYMENT FAILED -->
+    @if (viewState() === 'failed') {
+
+      <div class="status-card failed-card">
+
+        <div class="failed-icon">!</div>
+
+        <h1>Payment Not Completed</h1>
+
+        <p class="error-desc">
+          {{ errorMessage() || 'Your payment could not be completed.' }}
+        </p>
+
+        <div class="action-buttons">
+
+          <button
+            type="button"
+            class="btn-pay"
+            (click)="retryPayment()">
+            Retry Payment →
+          </button>
+
+          <a routerLink="/dashboard" class="btn-back">
+            Back to My Bookings
+          </a>
+
+        </div>
+
+      </div>
+
+    }
+
+  </main>
+
+</div>
