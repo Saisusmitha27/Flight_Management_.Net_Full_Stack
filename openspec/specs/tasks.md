@@ -1,8 +1,8 @@
 # Tasks: FlightTrust Platform
 
 ## 1. Shared Foundation & Database
-- [ ] 1.1 Initialize ASP.NET Core Web API (`FlightTrust.API`) and Angular 22 (`FlightTrust.Web`) in the shared repository.
-- [ ] 1.2 Create the 9 shared EF Core entities (`User`, `Airport`, `Flight`, `FlightSeat`, `SeatReservation`, `Booking`, `BookingPassenger`, `BookingSeat`, `Payment`) and `AppDbContext` matching `openspec/docs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md`.
+- [ ] 1.1 Initialize the ASP.NET Core Web API (`backend/Flight_backend/Flight_backend`) and Angular 22 app (`frontend/frontend_flight`) in the shared repository.
+- [ ] 1.2 Create the 9 shared EF Core entities (`User`, `Airport`, `Flight`, `FlightSeat`, `SeatReservation`, `Booking`, `BookingPassenger`, `BookingSeat`, `Payment`) and `AppDbContext` matching `openspec/specs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md`.
 - [ ] 1.3 Run initial EF Core migration and seed initial `Airport` and `Admin` user records.
 - [ ] 1.4 Implement `ApiResponse<T>` wrapper and `GlobalExceptionMiddleware`.
 
@@ -29,3 +29,9 @@
 ## 7. Module 6 & 7: User Dashboard & Admin Dashboard
 - [ ] 7.1 Implement `UserDashboardController` and Angular User Dashboard (Bookings, Refunds, Profile).
 - [ ] 7.2 Implement `AdminController` and deep-navy-and-white Angular Admin Dashboard (Statistics, Flight Activity, Recent Bookings, Management).
+
+## 8. Current PR Branch: Flight Search and Seat Selection
+- [x] 8.1 Integrate Flight Search and Seat Selection into `backend/Flight_backend/Flight_backend` and `frontend/frontend_flight`.
+- [x] 8.2 Preserve the target `main` Authentication and teammate-owned Payment modules.
+- [x] 8.3 Add a migration limited to the `Seats` and `SeatReservations` tables; do not create or drop the existing `Users` or `Payments` tables.
+- [x] 8.4 Build the backend and frontend and run the Angular unit tests.

@@ -306,3 +306,33 @@ Every API endpoint returns `ApiResponse<T>`:
 | **Module 5 (Payment)** | **Module 4 (Booking)** | Signature verification updates `Booking.BookingStatus` (`Confirmed` or `Failed`) and releases `SeatReservation` |
 | **Module 4 & 5** | **Module 6 (User Dashboard)** | `MyBookingsResponseDto`, `BookingDetailsDto`, `RefundStatusDto` |
 | **Module 2, 4, 5** | **Module 7 (Admin Dashboard)** | `AdminDashboardDto`, `AdminBookingDetailsDto`, `AdminUserDto`, `AdminPaymentDto` |
+
+## 7. Implemented Contracts: `feature/flighttrust-pr-ready`
+
+The route tables in Sections 5.2 and 5.3 describe the wider team contract. For this branch, the following endpoints are the implemented Flight Search and Seat Selection API. They return direct DTO payloads (or `ProblemDetails` on failure), not the `ApiResponse<T>` wrapper.
+
+The Angular `ApiConfigService` uses `http://localhost:5049/api`. The backend `https` launch profile exposes HTTP on port `5049` and HTTPS on port `7046`.
+
+### 7.1 Flight Search
+
+| Method | Route | Request | Success response | Validation/errors |
+|---|---|---|---|---|
+| `GET` | `/api/Flights/locations` | - | `FlightRouteDto[]` (`source`, `destination`) | `503` if the flight database is unavailable |
+| `GET` | `/api/Flights/search?Source={source}&Destination={destination}&DepartureDate={date}&Passengers={count}` | Query parameters | `FlightSearchResponseDto[]` | `400` for invalid route/date/passenger count; `500` for an unexpected search error |
+
+Search requires different non-empty source and destination values, a non-past departure date, and 1-9 passengers. The selected `flightId` and passenger count continue to the Angular route `/seat-selection/:flightId`.
+
+### 7.2 Seat Selection
+
+| Method | Route | Request | Success response | Validation/errors |
+|---|---|---|---|---|
+| `GET` | `/api/flights/{flightId}/seats` | - | `SeatDto[]` | `400` for a non-positive flight ID; `503` if seat inventory is unavailable |
+| `POST` | `/api/seat-reservations` | `SeatReservationRequestDto` (`flightId`, `assignments[]` of `seatId` and `passengerNumber`) | `SeatReservationDto` (`reservationId`, `flightId`, `expiresAtUtc`, `totalPrice`, `assignments[]`) with `201` | `400` invalid request; `404` missing flight/seat; `409` unavailable seats; `503` database unavailable |
+| `PUT` | `/api/seat-reservations/{reservationId}/assignments` | `UpdateSeatSelectionRequestDto` (`assignments[]`) | Updated `SeatReservationDto` (`200`) | `400`, `404`, `409`, `410` for expired reservation, or `503` |
+| `DELETE` | `/api/seat-reservations/{reservationId}` | - | No content (`204`) | `404`, `409`, or `503` |
+
+Reservation IDs are GUIDs; seat and flight IDs are integers. The migration `AddSeatSelectionTables` creates only `Seats` and `SeatReservations` (and their index/foreign key). `Flights` is mapped to the existing `Flights` table and excluded from migrations. The migration does not create or drop the existing `Users` or `Payments` tables.
+
+### 7.3 Booking and Payment Boundary
+
+After a seat reservation, the Angular app carries the selected flight, passenger count, reservation ID, expiry, seat assignments, and total through the `/booking/:flightId` review handoff. This branch's Booking page is review-only and does not call a backend Booking API or claim payment success. The existing Authentication and Payment modules from the target repository's `main` are retained and are not implemented or modified by this feature branch.

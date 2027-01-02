@@ -36,6 +36,12 @@ namespace Flight_backend
             builder.Services.AddHttpClient<IRazorpayService, RazorpayService>();
             builder.Services.AddSingleton<IBookingPaymentGateway,LocalBookingPaymentGateway>();
 
+            builder.Services.AddScoped<IFlightSearchService, FlightSearchService>();
+            builder.Services.AddScoped<SeatService>();
+            builder.Services.AddScoped<ISeatService>(services =>
+                services.GetRequiredService<SeatService>());
+            builder.Services.AddScoped<ISeatBookingIntegration>(services =>
+                services.GetRequiredService<SeatService>());
 
             builder.Services.Configure<RazorpaySettings>(builder.Configuration.GetSection("Razorpay"));
 
@@ -60,21 +66,12 @@ namespace Flight_backend
                     });
             });
 
-            //CORS to Allow Angular request
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowAngular", policy =>
                 {
                     policy
-                        .SetIsOriginAllowed(origin =>
-                        {
-                            if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
-                            {
-                                return uri.IsLoopback;
-                            }
-
-                            return false;
-                        })
+                        .WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });
@@ -140,7 +137,10 @@ namespace Flight_backend
 
             // Configure the HTTP request pipeline.
 
-            app.UseHttpsRedirection();
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseHttpsRedirection();
+            }
 
             app.UseAuthentication();
 

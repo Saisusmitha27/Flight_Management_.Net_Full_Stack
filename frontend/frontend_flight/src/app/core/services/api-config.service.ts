@@ -4,5 +4,5 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class ApiConfigService {
-  readonly baseUrl = 'https://localhost:7046/api';
+  readonly baseUrl = 'http://localhost:5049/api';
 }

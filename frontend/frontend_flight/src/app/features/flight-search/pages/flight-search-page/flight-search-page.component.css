@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #eff8ff 0%, #f8fbff 52%, #e8f4ff 100%);
+}
+
+.flight-search-page {
+  min-height: 100vh;
+  padding-bottom: 36px;
+}
+
+app-flight-results {
+  display: block;
+}

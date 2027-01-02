@@ -1,0 +1,18 @@
+<main class="flight-search-page">
+  <app-flight-search-form
+    [routes]="routes"
+    [initialCriteria]="searchCriteria"
+    [locationsLoading]="locationsLoading"
+    [locationsError]="locationsError"
+    (search)="onSearch($event)"
+  />
+
+  @if (hasSearched) {
+    <app-flight-results
+      [flights]="flights"
+      [loading]="loading"
+      [error]="errorMessage"
+      (flightSelected)="onFlightSelected($event)"
+    />
+  }
+</main>
