@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "FlightTrust: Backend (HTTPS :7046)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--launch-profile", "https"],
+      "options": {
+        "cwd": "${workspaceFolder}\\backend\\Flight_backend\\Flight_backend"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "FlightTrust: Frontend (:4200)",
+      "type": "process",
+      "command": "npm",
+      "args": ["run", "start", "--", "--port", "4200"],
+      "options": {
+        "cwd": "${workspaceFolder}\\frontend\\frontend_flight"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

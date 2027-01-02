@@ -1,6 +1,6 @@
-@Flight_backend_HostAddress = http://localhost:5262
+@Flight_backend_HostAddress = http://localhost:5049
 
-GET {{Flight_backend_HostAddress}}/weatherforecast/
+GET {{Flight_backend_HostAddress}}/api/Flights/locations
 Accept: application/json
 
 ###

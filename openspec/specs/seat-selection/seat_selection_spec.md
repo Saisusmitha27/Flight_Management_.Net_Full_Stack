@@ -1,6 +1,6 @@
 # Module 3: Seat Selection and Seat Management (`seat-selection`)
 
-> **Authoritative Contracts**: Refer to [FLIGHTTRUST-INTEGRATION-CONTRACTS.md](../../../docs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md) for exact entity, DTO, and API definitions.
+> **Authoritative Contracts**: Refer to [FLIGHTTRUST-INTEGRATION-CONTRACTS.md](../FLIGHTTRUST-INTEGRATION-CONTRACTS.md) for exact entity, DTO, and API definitions.
 
 ## 1. Module Overview
 Provides an interactive HTML/CSS aircraft seat map with rows, columns, aisle spacing, seat categories (`Economy`, `Business`, `First`), seat statuses (`Available`, `Selected`, `Reserved`, `Booked`), and 10-minute temporary seat reservations.
@@ -53,3 +53,14 @@ Provides an interactive HTML/CSS aircraft seat map with rows, columns, aisle spa
 ## 5. Validation, Error Handling & Integration
 - If any requested seat is already `Reserved` (unexpired) or `Booked`, return `409 Conflict`.
 - **Integration**: Receives `flightId` from Module 2; sends `flightId`, `reservationId`, and `flightSeatIds` to Module 4 (`booking-management`).
+
+## 6. Current Branch Implementation
+
+The current Angular route is `/seat-selection/:flightId`. It preserves the passenger count from Flight Search, supports multi-passenger assignments, and hands the reservation details to `/booking/:flightId` for review. The implemented API routes are:
+
+- `GET /api/flights/{flightId}/seats`
+- `POST /api/seat-reservations`
+- `PUT /api/seat-reservations/{reservationId}/assignments`
+- `DELETE /api/seat-reservations/{reservationId}`
+
+The implementation uses the `Seat` and `SeatReservation` entities, with a 10-minute reservation expiry. The `AddSeatSelectionTables` migration is limited to those two tables. The Booking page currently reviews the handoff; backend booking creation is outside this feature branch.

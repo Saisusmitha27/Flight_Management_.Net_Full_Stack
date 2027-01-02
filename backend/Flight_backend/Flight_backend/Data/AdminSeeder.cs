@@ -14,6 +14,17 @@ namespace Flight_backend.Data
 
             var context = scope.ServiceProvider
                 .GetRequiredService<AppDbContext>();
+            var logger = scope.ServiceProvider
+                .GetRequiredService<ILogger<AdminSeeder>>();
+
+            var usersTableExists = await context.Database
+                .SqlQueryRaw<int>("SELECT CASE WHEN OBJECT_ID(N'dbo.Users', N'U') IS NULL THEN 0 ELSE 1 END AS [Value]")
+                .SingleAsync();
+            if (usersTableExists == 0)
+            {
+                logger.LogError("Admin seeding was skipped because dbo.Users does not exist in the configured database. Apply the reviewed authentication schema before using authentication endpoints.");
+                return;
+            }
 
             var passwordHasher = scope.ServiceProvider
                 .GetRequiredService<IPasswordHasher<User>>();

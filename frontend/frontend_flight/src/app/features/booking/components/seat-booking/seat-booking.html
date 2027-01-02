@@ -1,0 +1,78 @@
+<main class="booking-page">
+  <section class="booking-card" aria-labelledby="booking-title">
+    <header class="booking-heading">
+      <p class="eyebrow">BOOKING REVIEW</p>
+      <h1 id="booking-title">Review your seat selection</h1>
+      <p>Check your flight and passenger seat assignments before booking.</p>
+    </header>
+
+    @if (handoff) {
+      <div class="journey-card">
+        <div>
+          <span class="detail-label">FLIGHT</span>
+          <strong>{{ handoff.flight.flightNumber || '#' + flightId }}</strong>
+        </div>
+        <div class="route">
+          <strong>{{ handoff.flight.source || 'Departure' }}</strong>
+          <span aria-hidden="true">&rarr;</span>
+          <strong>{{ handoff.flight.destination || 'Arrival' }}</strong>
+        </div>
+        @if (handoff.flight.departureTime) {
+          <time [attr.datetime]="handoff.flight.departureTime">
+            {{ handoff.flight.departureTime | date: 'EEE, d MMM, h:mm a' }}
+          </time>
+        }
+      </div>
+
+      <div class="booking-details">
+        <div class="detail-row">
+          <span>Passengers</span>
+          <strong>{{ handoff.flight.passengers }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Seat reservation</span>
+          <strong>{{ handoff.reservationId }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Reservation expires</span>
+          <strong>{{ handoff.expiresAtUtc | date: 'shortTime' }}</strong>
+        </div>
+      </div>
+
+      <section class="seat-list" aria-labelledby="seat-list-title">
+        <h2 id="seat-list-title">Passenger seats</h2>
+        @for (assignment of handoff.assignments; track assignment.seatId) {
+          <div class="seat-row">
+            <span>Passenger {{ assignment.passengerNumber }}</span>
+            <strong>{{ assignment.seatNumber }} &middot; {{ assignment.category }}</strong>
+            <span>{{ assignment.price | currency: 'INR' : 'symbol' : '1.0-2' : 'en-IN' }}</span>
+          </div>
+        }
+        <p class="seat-total">
+          Seat selection charges
+          <strong>{{ handoff.totalPrice | currency: 'INR' : 'symbol' : '1.0-2' : 'en-IN' }}</strong>
+        </p>
+      </section>
+    }
+
+    @if (errorMessage) {
+      <p class="status error" role="alert">{{ errorMessage }}</p>
+    }
+
+    <div class="actions">
+      <button
+        class="secondary-button"
+        type="button"
+        [disabled]="!canReturnToSeats"
+        (click)="returnToSeats()"
+      >
+        Back to seat selection
+      </button>
+      <a class="text-link" routerLink="/flights">Change flight</a>
+    </div>
+
+    <p class="contract-note">
+      This page is a review handoff only. Booking creation and payment are not submitted here.
+    </p>
+  </section>
+</main>

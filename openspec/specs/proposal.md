@@ -11,7 +11,7 @@ FlightTrust is a full-stack online flight reservation and management platform bu
    - **Backend**: ASP.NET Core Web API (.NET), C#, Entity Framework Core Code First, Microsoft SQL Server, JWT Bearer Authentication, Role-based Authorization (`Customer`, `Admin`), and Razorpay Test Mode integration.
 
 - Establish one shared database schema with 9 core entities (`User`, `Airport`, `Flight`, `FlightSeat`, `SeatReservation`, `Booking`, `BookingPassenger`, `BookingSeat`, `Payment`).
-- Establish one authoritative combined integration contract document (`openspec/docs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md`) defining all database entities, DTOs, API endpoints, standard response wrappers, and module-to-module data exchanges.
+- Establish one authoritative combined integration contract document (`openspec/specs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md`) defining all database entities, DTOs, API endpoints, standard response wrappers, and module-to-module data exchanges.
 
 ## Capabilities
 
@@ -31,7 +31,11 @@ FlightTrust is a full-stack online flight reservation and management platform bu
 
 ## Impact
 
-- **Backend (`FlightTrust.API`)**: Single ASP.NET Core Web API project with `Controllers/`, `Data/`, `Models/`, `DTOs/`, `Services/`, `Interfaces/`, `Middleware/`, and `Migrations/`.
-- **Frontend (`FlightTrust.Web`)**: Single Angular 22 project with `core/`, `shared/`, and `features/` (`auth`, `home`, `flights`, `seats`, `booking`, `payment`, `dashboard`, `admin`).
+- **Backend (`backend/Flight_backend/Flight_backend`)**: ASP.NET Core Web API project with `Controllers/`, `Data/`, `Models/`, `DTOs/`, `Services/`, and `Migrations/`.
+- **Frontend (`frontend/frontend_flight`)**: Angular 22 project with `core/` and `features/` (`auth`, `home`, `flight-search`, `seat-selection`, `booking`, `payment`).
 - **Database**: Microsoft SQL Server local instance via EF Core Code First.
 - **External Services**: Razorpay Test Mode APIs (order creation & signature verification).
+
+## Current Feature Branch Scope
+
+The PR-ready feature branch contributes Flight Search and Seat Selection, including the booking-review handoff and a migration limited to the `Seats` and `SeatReservations` tables. Authentication and Payment remain the existing teammate-owned modules from the target repository's `main`; this feature does not introduce or replace them. The implemented API routes and frontend API base URL are recorded in [the integration contract](./FLIGHTTRUST-INTEGRATION-CONTRACTS.md).

@@ -29,47 +29,46 @@ The application is designed for a **3-developer collaborative team** working on 
 
 ## 3. Project Structure
 
-### Angular (`src/app/`)
+### Angular (`frontend/frontend_flight/src/app/`)
 
 ```text
-src/app/
+frontend/frontend_flight/src/app/
   core/
-    guards/          # AuthGuard, AdminGuard
-    interceptors/    # JwtInterceptor, ErrorInterceptor
-    services/        # AuthService, ApiConfigService
-  shared/
-    components/      # NavbarComponent, FooterComponent, LoadingSpinnerComponent
-    models/          # ApiResponse<T>, shared enums/interfaces
+    guards/          # Existing authentication guards
+    services/        # Existing AuthService and ApiConfigService
   features/
-    auth/            # Login, Register
-    home/            # Customer Landing Page
-    flights/         # Search, Listing, Flight Details
-    seats/           # Interactive Aircraft Seat Map & Reservation Countdown
-    booking/         # Passenger Details, Summary, Confirmation
-    payment/         # Razorpay Checkout & Result
-    dashboard/       # Customer Dashboard (Bookings, Refunds, Profile)
-    admin/           # Admin Dashboard (Stats, Flights, Bookings, Users, Payments)
+    auth/            # Teammate-owned Login and Register
+    payment/         # Teammate-owned Payment implementation
+    home/            # FlightTrust landing page
+    flight-search/   # Flight route and date search
+    seat-selection/  # Seat map, reservations, passenger assignments
+    booking/         # Seat reservation review/handoff only
 ```
 
-### ASP.NET Core (`FlightTrust.API/`)
+### ASP.NET Core (`backend/Flight_backend/`)
 
 ```text
-FlightTrust.API/
-  Controllers/
-  Data/              # AppDbContext.cs
-  Models/            # 9 shared EF Core entities
-  DTOs/
-  Services/
-    Interfaces/
-  Migrations/
-  Program.cs
-  appsettings.json
+backend/Flight_backend/
+  Flight_backend.slnx
+  Flight_backend/
+    Controllers/      # Auth, Payment, Flight Search, Seat Selection
+    Data/             # AppDbContext.cs
+    Models/           # Existing Auth/Payment entities + Flight/Seat entities
+    DTOs/
+    Services/
+      Interfaces/
+    Migrations/       # Seat and SeatReservation tables only in this feature
+    Program.cs
 ```
 
 ## 4. Shared Conventions & Consistency Rules
 
-1. **Single Source of Truth**: `openspec/docs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md` is the authoritative definition for all 9 database entities, all DTOs, and all API endpoints.
+1. **Single Source of Truth**: [`openspec/specs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md`](./FLIGHTTRUST-INTEGRATION-CONTRACTS.md) records the project-wide contracts and the branch's implemented endpoints.
 2. **Consistent ID Types**: `UserId`, `AirportId`, `FlightId`, `FlightSeatId`, `ReservationId`, `BookingId`, `BookingPassengerId`, `BookingSeatId`, and `PaymentId` are all `int` (SQL `INT IDENTITY(1,1)`), except `ReservationId` which is `Guid` (`UNIQUEIDENTIFIER`) to support unguessable reservation tokens.
 3. **JSON Naming**: `camelCase` in JSON (ASP.NET Core default `System.Text.Json`), `PascalCase` in C# DTOs, `camelCase` in TypeScript interfaces.
 4. **Dates & Money**: ISO 8601 UTC strings (`yyyy-MM-ddTHH:mm:ssZ`) for all date-times; `decimal(18,2)` on backend and `number` in TypeScript for monetary amounts.
-5. **Standard API Wrapper**: All endpoints return `ApiResponse<T>` (`success`, `message`, `data`, `errors`).
+5. **Standard API Wrapper**: Use `ApiResponse<T>` for project modules that implement the shared wrapper. The current Flight Search and Seat Selection endpoints return direct DTO payloads or `ProblemDetails`, as documented in the implementation contract.
+
+## 5. Current Feature Branch Scope
+
+The `feature/flighttrust-pr-ready` branch is based on the target repository's `main`. Its feature changes add Flight Search and Seat Selection under the paths above, plus a booking-review handoff; they do not add a separate Authentication or Payment implementation. The existing teammate-owned Authentication and Payment modules remain unchanged. The actual implemented endpoint and database migration scope is documented in the integration contract's implementation section.

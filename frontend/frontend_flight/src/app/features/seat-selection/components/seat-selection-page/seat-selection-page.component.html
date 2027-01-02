@@ -1,0 +1,182 @@
+<main class="seat-selection-page">
+  <div class="page-container">
+    <button class="back-button" type="button" (click)="backToFlights()">
+      <span aria-hidden="true">&larr;</span>
+      Back to Flights
+    </button>
+
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">YOUR JOURNEY</p>
+        <h1>Choose your <span>perfect seat.</span></h1>
+        <p class="subtitle">Pick a seat for every passenger and review the selection cost.</p>
+      </div>
+      <div class="flight-badge">
+        <span class="flight-icon" aria-hidden="true">&#9992;</span>
+        <div>
+          <small>{{ flight?.flightNumber || 'FLIGHT' }}</small>
+          <strong>{{ flight?.source || 'Selected flight' }}@if (flight?.destination) { &rarr; {{ flight?.destination }} }</strong>
+        </div>
+      </div>
+    </section>
+
+    @if (errorMessage) {
+      <div class="error-message" role="alert">
+        <span aria-hidden="true">!</span>
+        <p>{{ errorMessage }}</p>
+        @if (seats.length === 0) {
+          <button type="button" class="retry-button" (click)="loadSeats()">Try again</button>
+        }
+      </div>
+    }
+
+    <section class="booking-layout">
+      <div class="seat-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">AIRCRAFT LAYOUT</p>
+            <h2>Select a seat</h2>
+            <p class="muted">Choose one seat for each passenger.</p>
+          </div>
+          <span class="seat-count">{{ assignments.length }} / {{ passengerCount }} selected</span>
+        </div>
+
+        <div class="passenger-picker" aria-label="Choose passenger">
+          @for (passengerNumber of passengerNumbers; track passengerNumber) {
+            <button
+              type="button"
+              [class.active]="activePassenger === passengerNumber"
+              [class.assigned]="assignmentForPassenger(passengerNumber)"
+              [disabled]="saving"
+              (click)="selectPassenger(passengerNumber)"
+            >
+              Passenger {{ passengerNumber }}
+              @if (assignmentForPassenger(passengerNumber); as assignment) {
+                <span>{{ assignment.seatNumber }}</span>
+              }
+            </button>
+          }
+        </div>
+
+        <div class="legend" aria-label="Seat status legend">
+          <span><i class="legend-seat available"></i>Available</span>
+          <span><i class="legend-seat selected"></i>Selected</span>
+          <span><i class="legend-seat booked"></i>Occupied</span>
+          <span><i class="legend-seat reserved"></i>Reserved</span>
+        </div>
+
+        @if (loading) {
+          <div class="loading-state" role="status">
+            <span class="loader"></span>
+            <p>Loading the seat map...</p>
+          </div>
+        } @else if (seats.length === 0 && !errorMessage) {
+          <div class="empty-state">
+            <span aria-hidden="true">&hellip;</span>
+            <h3>No seats are configured</h3>
+            <p>The seat layout for this flight is not available yet.</p>
+          </div>
+        } @else if (seats.length > 0) {
+          <div class="aircraft" aria-label="Airplane seat layout">
+            <div class="cockpit">
+              <span class="cockpit-window"></span>
+              <span>FRONT OF AIRCRAFT</span>
+            </div>
+            <div class="column-labels" aria-hidden="true">
+              <span>A</span><span>B</span><span>C</span><span class="aisle"></span><span>D</span><span>E</span><span>F</span>
+            </div>
+            <div class="seat-rows">
+              @for (row of seatRows; track row[0].rowNumber) {
+                <div class="seat-row">
+                  <span class="row-number">{{ row[0].rowNumber }}</span>
+                  @for (seat of row; track trackBySeatId($index, seat)) {
+                    <button
+                      type="button"
+                      class="seat"
+                      [class.selected]="isSelected(seat.id)"
+                      [class.occupied]="seat.status === 'Booked'"
+                      [class.reserved]="seat.status === 'Reserved' && !isSelected(seat.id)"
+                      [class.premium]="seat.category === 'PremiumEconomy'"
+                      [class.business]="seat.category === 'Business'"
+                      [style.grid-column]="seat.columnNumber <= 3 ? seat.columnNumber + 1 : seat.columnNumber + 2"
+                      [disabled]="saving || loading || (seat.status !== 'Available' && !isSelected(seat.id))"
+                      [attr.aria-label]="seat.seatNumber + ', ' + categoryLabel(seat.category) + ', ' + (isSelected(seat.id) ? 'selected' : seat.status.toLowerCase())"
+                      [attr.aria-pressed]="isSelected(seat.id)"
+                      (click)="toggleSeat(seat)"
+                    >
+                      <span class="seat-back" aria-hidden="true"></span>
+                      <span class="seat-number">{{ seat.seatNumber }}</span>
+                      <span class="seat-price">{{ seat.price === 0 ? 'Free' : (seat.price | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN') }}</span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+            <p class="aircraft-tail">REAR OF AIRCRAFT</p>
+          </div>
+        }
+
+        @if (saving) {
+          <p class="saving-note" role="status">Saving your seat reservation...</p>
+        }
+      </div>
+
+      <aside class="summary-panel">
+        <div class="summary-header">
+          <div>
+            <p class="eyebrow">YOUR SELECTION</p>
+            <h2>Seat summary</h2>
+          </div>
+          <span aria-hidden="true">&#9992;</span>
+        </div>
+        <div class="summary-content">
+          <div class="summary-row">
+            <span>Flight</span>
+            <strong>{{ flight?.flightNumber || '#' + flight?.flightId }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Passengers</span>
+            <strong>{{ passengerCount }}</strong>
+          </div>
+
+          <h3>Passenger assignments</h3>
+          <div class="assignment-list">
+            @for (passengerNumber of passengerNumbers; track passengerNumber) {
+              <div class="assignment-row">
+                <span>Passenger {{ passengerNumber }}</span>
+                @if (assignmentForPassenger(passengerNumber); as assignment) {
+                  <strong>{{ assignment.seatNumber }} &middot; {{ categoryLabel(assignment.category) }}</strong>
+                  <span>{{ assignment.price | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</span>
+                } @else {
+                  <span class="unassigned">Choose a seat</span>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="summary-total">
+            <span>Total seat selection cost</span>
+            <strong>{{ totalPrice | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</strong>
+          </div>
+          @if (reservationExpiresAt) {
+            <p class="expiry-note">Reserved until {{ reservationExpiresAt | date: 'shortTime' }}</p>
+          }
+
+          <button
+            type="button"
+            class="continue-button"
+            [disabled]="!canContinue"
+            (click)="continueToNextStep()"
+          >
+            Continue
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+          <p class="handoff-note">Your confirmed seat reservation is ready for the next booking step.</p>
+          @if (handoffReady) {
+            <p class="handoff-success" role="status">Seat selection is reserved and ready to continue.</p>
+          }
+        </div>
+      </aside>
+    </section>
+  </div>
+</main>

@@ -1,0 +1,91 @@
+<section class="results" aria-live="polite" aria-label="Flight search results">
+  @if (loading) {
+    <div class="state-card loading-state" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <h2>Searching flights</h2>
+      <p>Finding the right route for you...</p>
+    </div>
+  } @else if (error) {
+    <div class="state-card error-state" role="alert">
+      <span class="state-icon" aria-hidden="true">!</span>
+      <h2>We couldn't load flights</h2>
+      <p>{{ error }}</p>
+    </div>
+  } @else if (flights.length === 0) {
+    <div class="state-card empty-state">
+      <span class="state-icon" aria-hidden="true">&#128269;</span>
+      <h2>No flights found</h2>
+      <p>Try adjusting your search criteria and search again.</p>
+    </div>
+  } @else {
+    <header class="results-header">
+      <div>
+        <p class="eyebrow">YOUR JOURNEY</p>
+        <h2>Available flights</h2>
+      </div>
+      <span class="result-count">
+        {{ flights.length }} {{ flights.length === 1 ? 'flight' : 'flights' }}
+      </span>
+    </header>
+
+    <div class="flight-list">
+      @for (flight of flights; track flight.flightId) {
+        <article class="flight-card">
+          <div class="card-topline">
+            <span class="flight-label">FLIGHT</span>
+            <span class="flight-number">{{ flight.flightNumber }}</span>
+          </div>
+
+          <div class="journey">
+            <div class="location">
+              <span class="location-code">{{ flight.source }}</span>
+              <time [attr.datetime]="flight.departureTime">
+                {{ flight.departureTime | date: 'EEE, d MMM, h:mm a' }}
+              </time>
+              <span class="time-label">Departure</span>
+            </div>
+
+            <div class="journey-duration" aria-label="Flight duration">
+              <span>{{ getFlightDuration(flight) }}</span>
+              <span class="route-line" aria-hidden="true">
+                <span class="route-dot"></span>
+                <span class="route-dash"></span>
+                <span class="route-plane">&#9992;</span>
+              </span>
+            </div>
+
+            <div class="location location-arrival">
+              <span class="location-code">{{ flight.destination }}</span>
+              <time [attr.datetime]="flight.arrivalTime">
+                {{ flight.arrivalTime | date: 'EEE, d MMM, h:mm a' }}
+              </time>
+              <span class="time-label">Arrival</span>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="flight-details">
+              <div class="price">
+                <span class="detail-label">Ticket price</span>
+                <strong>{{ flight.price | currency: 'INR' : 'symbol' : '1.0-2' : 'en-IN' }}</strong>
+              </div>
+              <div class="seats">
+                <span class="detail-label">Available seats</span>
+                <strong>{{ flight.availableSeats }}</strong>
+              </div>
+            </div>
+            <button
+              class="select-button"
+              type="button"
+              [attr.aria-label]="'Select seats for flight ' + flight.flightNumber"
+              (click)="selectFlight(flight.flightId)"
+            >
+              Select seats
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

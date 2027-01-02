@@ -1,0 +1,138 @@
+<section class="search-page" aria-labelledby="search-title">
+  <section class="search-card" aria-labelledby="search-title">
+    <header class="card-header">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M21 3 10.8 13.2M21 3l-6.5 18-3.7-7.8L3 9.5 21 3Z"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+          />
+        </svg>
+      </div>
+      <p class="eyebrow">FLIGHTTRUST</p>
+      <h1 id="search-title">Find your next flight</h1>
+      <p class="intro">A few details, and your journey is ready to take off.</p>
+    </header>
+
+    @if (locationsError) {
+      <p class="locations-error" role="alert">{{ locationsError }}</p>
+    } @else if (locationsLoading) {
+      <p class="locations-status" role="status">Loading available locations...</p>
+    }
+
+    <form [formGroup]="searchForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="source">Boarding location</label>
+          <select
+            id="source"
+            formControlName="source"
+            (change)="onSourceChanged()"
+            [attr.aria-invalid]="searchForm.controls.source.invalid && searchForm.controls.source.touched"
+            aria-describedby="source-error"
+          >
+            <option value="">Select a boarding location</option>
+            @for (location of boardingLocations; track location) {
+              <option [value]="location">{{ location }}</option>
+            }
+          </select>
+          @if (searchForm.controls.source.touched && searchForm.controls.source.hasError('required')) {
+            <span class="field-error" id="source-error">Choose a boarding location.</span>
+          } @else if (!locationsLoading && boardingLocations.length === 0 && !locationsError) {
+            <span class="field-error" id="source-error">No flight locations are available.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="destination">Destination</label>
+          <select
+            id="destination"
+            formControlName="destination"
+            [attr.aria-invalid]="searchForm.controls.destination.invalid && searchForm.controls.destination.touched"
+            aria-describedby="destination-error"
+          >
+            <option value="">Select a destination</option>
+            @for (location of destinationLocations; track location) {
+              <option [value]="location">{{ location }}</option>
+            }
+          </select>
+          @if (searchForm.controls.destination.touched && searchForm.controls.destination.hasError('required')) {
+            <span class="field-error" id="destination-error">Choose a destination.</span>
+          } @else if (searchForm.hasError('sameCity') && searchForm.controls.destination.touched) {
+            <span class="field-error" id="destination-error">Choose a destination different from the source.</span>
+          } @else if (searchForm.controls.source.value && destinationLocations.length === 0 && !locationsLoading && !locationsError) {
+            <span class="field-error" id="destination-error">No destinations are available for this location.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="departureDate">Departure date</label>
+          <input
+            id="departureDate"
+            type="date"
+            formControlName="departureDate"
+            [min]="minDepartureDate"
+            [attr.aria-invalid]="searchForm.controls.departureDate.invalid && searchForm.controls.departureDate.touched"
+            aria-describedby="departure-date-error"
+          />
+          @if (searchForm.controls.departureDate.touched && searchForm.controls.departureDate.hasError('required')) {
+            <span class="field-error" id="departure-date-error">Choose a departure date.</span>
+          } @else if (searchForm.controls.departureDate.touched && searchForm.controls.departureDate.hasError('pastDate')) {
+            <span class="field-error" id="departure-date-error">Departure date cannot be in the past.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="passengers">Passengers</label>
+          <input
+            id="passengers"
+            type="number"
+            formControlName="passengers"
+            min="1"
+            max="9"
+            step="1"
+            inputmode="numeric"
+            [attr.aria-invalid]="searchForm.controls.passengers.invalid && searchForm.controls.passengers.touched"
+            aria-describedby="passengers-error"
+          />
+          @if (searchForm.controls.passengers.touched && searchForm.controls.passengers.invalid) {
+            <span class="field-error" id="passengers-error">
+              @if (searchForm.controls.passengers.hasError('required')) {
+                Enter the number of passengers.
+              } @else if (searchForm.controls.passengers.hasError('integer')) {
+                Passenger count must be a whole number.
+              } @else {
+                Passenger count must be between 1 and 9.
+              }
+            </span>
+          }
+        </div>
+      </div>
+
+      <button
+        class="search-button"
+        type="submit"
+        [disabled]="locationsLoading || boardingLocations.length === 0"
+      >
+        Search flights
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M5 12h14m-6-6 6 6-6 6"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+          />
+        </svg>
+      </button>
+    </form>
+
+    <p class="card-note">
+      <span aria-hidden="true">&#10003;</span>
+      Your next adventure starts here
+    </p>
+  </section>
+</section>

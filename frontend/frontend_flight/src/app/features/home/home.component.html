@@ -1,0 +1,32 @@
+<main class="home-page">
+  <section class="hero" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <p class="eyebrow">PLAN YOUR NEXT JOURNEY</p>
+      <h1 id="home-title">Find a flight that takes you <span>further.</span></h1>
+      <p class="welcome-message">
+        Search schedules from the live FlightTrust inventory, then choose your seats.
+      </p>
+      <a class="hero-link" href="#flight-search">
+        Start your search
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+    <div class="hero-illustration" aria-hidden="true">
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="hero-plane">&#9992;</div>
+      <span class="hero-caption">YOUR JOURNEY STARTS HERE</span>
+    </div>
+  </section>
+
+  <section class="search-section" aria-labelledby="search-section-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">FLIGHT SEARCH</p>
+        <h2 id="search-section-title">Where would you like to go?</h2>
+      </div>
+      <p>Choose a route, date and passenger count to see matching flights.</p>
+    </div>
+    <app-flight-search-page id="flight-search" />
+  </section>
+</main>

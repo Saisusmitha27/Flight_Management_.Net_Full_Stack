@@ -1,6 +1,6 @@
 # Module 2: Flight Search, Flight Listing and Customer Homepage (`flight-search`)
 
-> **Authoritative Contracts**: Refer to [FLIGHTTRUST-INTEGRATION-CONTRACTS.md](../../../docs/FLIGHTTRUST-INTEGRATION-CONTRACTS.md) for exact entity, DTO, and API definitions.
+> **Authoritative Contracts**: Refer to [FLIGHTTRUST-INTEGRATION-CONTRACTS.md](../FLIGHTTRUST-INTEGRATION-CONTRACTS.md) for exact entity, DTO, and API definitions.
 
 ## 1. Module Overview
 Provides the Customer Homepage (landing page with automatic upcoming flight listing), flight search with airport swap, flight details view, and Admin flight/airport management.
@@ -43,3 +43,12 @@ Provides the Customer Homepage (landing page with automatic upcoming flight list
 - `DepartureAirportId == ArrivalAirportId` returns `400 Bad Request`.
 - Missing flight returns `404 Not Found`.
 - **Integration**: Passes `flightId` to Module 3 (`seat-selection`) via `/seats/:flightId`.
+
+## 6. Current Branch Implementation
+
+The current frontend route is `/flights`; selecting a result navigates to `/seat-selection/:flightId` and carries the passenger count. The implemented API routes are:
+
+- `GET /api/Flights/locations` for available source/destination pairs.
+- `GET /api/Flights/search` with `Source`, `Destination`, `DepartureDate`, and `Passengers` query parameters.
+
+The implemented backend uses the existing `Flights` table; the feature's migration does not create or alter it. The current endpoints are unauthenticated and return direct DTO arrays. Broader upcoming-flight, airport, flight-detail, and admin CRUD routes above remain project-level requirements, not implemented endpoints in this branch.
